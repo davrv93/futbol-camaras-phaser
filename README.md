@@ -8,6 +8,8 @@ Todo el arte (césped, tribunas, hinchada, jugadores y balón) se dibuja con `ca
 
 **Jugar en línea:** https://davrv93.github.io/futbol-camaras-phaser/
 
+**Guía paso a paso (PDF):** [docs/guia-paso-a-paso.pdf](docs/guia-paso-a-paso.pdf)
+
 ## Abrirlo
 
 Descarga el repo y abre `index.html` con doble clic. No hace falta servidor ni instalar nada.

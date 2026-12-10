@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Paso a paso · Fútbol con múltiples cámaras y cómo exportar tu juego</title>
+<style>
+  @page { size: A4; margin: 16mm 17mm 16mm; }
+  :root { --tinta: #18202b; --suave: #556170; --acento: #1f7a99; --naranja: #e5713a; --fondo: #f3f6f8; }
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: var(--tinta); font-size: 10.5pt; line-height: 1.5; margin: 0; }
+  h1 { font-size: 23pt; line-height: 1.15; margin: 0 0 4px; letter-spacing: -0.01em; }
+  h2 { font-size: 14.5pt; margin: 22px 0 6px; color: var(--acento); break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 14px 0 4px; break-after: avoid; }
+  p { margin: 5px 0 8px; }
+  .sub { color: var(--suave); font-size: 11.5pt; margin-bottom: 12px; }
+  .meta { font-size: 9.5pt; color: var(--suave); border-top: 1px solid #d8dee4; border-bottom: 1px solid #d8dee4; padding: 6px 0; margin: 10px 0 14px; }
+  img { width: 100%; border-radius: 6px; border: 1px solid #ccd5dd; }
+  figure { margin: 8px 0 12px; break-inside: avoid; }
+  figcaption { font-size: 9pt; color: var(--suave); margin-top: 4px; }
+  code, pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 9.2pt; }
+  code { background: var(--fondo); padding: 1px 4px; border-radius: 3px; }
+  pre { background: #18202b; color: #e8eef3; padding: 10px 12px; border-radius: 6px; margin: 6px 0 10px; white-space: pre-wrap; break-inside: avoid; }
+  pre .c { color: #8fa3b3; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 9.8pt; break-inside: avoid; }
+  th, td { text-align: left; vertical-align: top; padding: 5px 7px; border-bottom: 1px solid #dde3e8; }
+  th { background: var(--fondo); font-weight: 650; }
+  ol, ul { margin: 4px 0 10px; padding-left: 20px; }
+  li { margin: 2px 0; }
+  .paso { display: inline-block; background: var(--acento); color: #fff; font-weight: 700; font-size: 9.5pt; padding: 1px 8px; border-radius: 10px; margin-right: 6px; vertical-align: 2px; }
+  .nota { background: #fff6ec; border-left: 4px solid var(--naranja); padding: 7px 10px; margin: 8px 0 12px; break-inside: avoid; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .salto { break-before: page; }
+  a { color: var(--acento); }
+</style>
+</head>
+<body>
+
+<h1>Fútbol con múltiples cámaras en Phaser, y cómo exportar tu juego</h1>
+<div class="sub">Guía paso a paso · Ready Set Go! Videojuegos con IA · Clase 4: tu juego terminado y publicado</div>
+<div class="meta">
+  Repositorio: <b>github.com/davrv93/futbol-camaras-phaser</b> &nbsp;·&nbsp;
+  Jugar en línea: <b>davrv93.github.io/futbol-camaras-phaser</b> &nbsp;·&nbsp; Phaser 3.90 · Windows, Mac y Linux
+</div>
+
+<figure>
+  <img src="captura.png" alt="Transmisión de fútbol con una cámara grande y tres pequeñas">
+  <figcaption>La cámara de TV ocupa la pantalla. A la derecha, la cámara al hombro, la de detrás del arco y la táctica cenital miran el mismo partido.</figcaption>
+</figure>
+
+<h2>Qué vas a ver hoy</h2>
+<p>Un partido que se juega solo, transmitido como en televisión. Lo importante no es el fútbol: es que <b>una sola escena de Phaser se puede mirar con varias cámaras a la vez</b>, cada una con su encuadre, su zoom y su giro. Al final lo exportamos de tres formas para que cualquiera lo juegue.</p>
+<table>
+  <tr><th style="width:7%">Tecla</th><th style="width:25%">Cámara</th><th>Qué hace</th></tr>
+  <tr><td>1</td><td>TV principal</td><td>Sigue al balón un poco por delante y abre el plano cuando el balón va rápido.</td></tr>
+  <tr><td>2</td><td>Al hombro</td><td>Pegada al jugador con el balón. Gira para que él siempre corra «hacia arriba».</td></tr>
+  <tr><td>3</td><td>Detrás del arco</td><td>Girada 90°: el arco queda abajo y la cancha hacia arriba.</td></tr>
+  <tr><td>4</td><td>Táctica cenital</td><td>Toda la cancha, con las líneas de defensa, medio y ataque de cada equipo.</td></tr>
+  <tr><td>5</td><td>Dron</td><td>Da vueltas lentas sobre el balón. Se usa en la repetición del gol.</td></tr>
+</table>
+<p>Otras teclas: <code>D</code> director automático (corta solo al arco en cada remate), <code>R</code> repetición, <code>P</code> pausa y <code>Q</code> apagar efectos en PCs modestas. Un clic en una cámara pequeña la pone en grande.</p>
+
+<h2><span class="paso">1</span>Descarga y abre el juego</h2>
+<p>Con git (igual en Windows, Mac y Linux):</p>
+<pre>git clone https://github.com/davrv93/futbol-camaras-phaser.git
+cd futbol-camaras-phaser</pre>
+<p>Sin git: en la página del repositorio, botón verde <b>Code → Download ZIP</b>, y descomprime.</p>
+<p>Después abre <code>index.html</code> con doble clic. Este ejemplo no necesita servidor porque no carga imágenes: todo se dibuja con código.</p>
+<div class="nota"><b>Tu juego quizás sí necesite servidor.</b> Si usa <code>this.load.image(...)</code> o audio, Chrome bloquea esos archivos cuando se abren con doble clic (<code>file://</code>) y ves una pantalla negra. Sírvelo así y entra a <code>http://localhost:8000</code>:<br>
+<code>python -m http.server 8000</code> (Windows) &nbsp;·&nbsp; <code>python3 -m http.server 8000</code> (Mac y Linux)</div>
+
+<h2><span class="paso">2</span>Recorre el código: tres archivos</h2>
+<table>
+  <tr><th style="width:24%">Archivo</th><th>Qué tiene</th></tr>
+  <tr><td><code>src/arte.js</code></td><td>Dibuja con <code>canvas</code> el césped cortado en franjas, las tribunas, la hinchada, los arcos, el balón y los jugadores. Cada jugador tiene 11 poses: 8 de carrera, quieto, patada y la estirada del arquero. No se descarga ninguna imagen.</td></tr>
+  <tr><td><code>src/partido.js</code></td><td>La simulación en metros: pases, tiros, quites, arqueros, saques y goles. <b>No dibuja nada.</b> En cada paso guarda una «foto» del instante.</td></tr>
+  <tr><td><code>src/main.js</code></td><td>La escena <code>Mundo</code> dibuja la foto y mueve las 5 cámaras. La escena <code>Hud</code> pone encima el marcador, las etiquetas y la ayuda.</td></tr>
+</table>
+<p>La idea que conviene llevarse: <b>separar la simulación del dibujo</b>. Como el partido solo produce fotos, la repetición en cámara lenta es volver a dibujar las fotos guardadas de los últimos 8 segundos.</p>
+
+<h2 class="salto"><span class="paso">3</span>Las cámaras en Phaser</h2>
+<p>Cada escena trae una cámara (<code>this.cameras.main</code>). Puedes agregar las que quieras, y todas miran el mismo mundo:</p>
+<pre><span class="c">// una cámara nueva en un rectángulo de la pantalla (x, y, ancho, alto)</span>
+const cam = this.cameras.add(960, 16, 300, 170);
+cam.setBackgroundColor('#101418');
+
+<span class="c">// en cada cuadro (update): a dónde mira, cuánto se acerca y cuánto gira</span>
+cam.setZoom(3);
+cam.centerOn(balon.x, balon.y);
+cam.setRotation(-Math.PI / 2 - jugador.angulo);   <span class="c">// cámara al hombro</span>
+
+<span class="c">// una capa que solo ve la cámara táctica</span>
+camaraTV.ignore(capaTactica);
+
+<span class="c">// cambiar una cámara de lugar (por ejemplo, de pequeña a grande)</span>
+cam.setViewport(0, 0, this.scale.width, this.scale.height);</pre>
+<table>
+  <tr><th style="width:32%">Detalle</th><th>Cómo se resolvió</th></tr>
+  <tr><td>El zoom depende del tamaño</td><td>Se calcula por metros visibles: <code>zoom = cam.height / (metros × PX)</code>. Así la misma cámara encuadra igual en grande y en pequeño.</td></tr>
+  <tr><td>Las pequeñas encima</td><td>Phaser dibuja las cámaras en el orden de su lista. Al cambiar de lugar se reordena: primero la grande y después las pequeñas.</td></tr>
+  <tr><td>Movimiento suave</td><td>La cámara no salta al balón: avanza una fracción cada cuadro, <code>pos += (meta − pos) × (1 − e<sup>−dt·k</sup>)</code>. Con una <i>k</i> pequeña se siente pesada, como una de televisión.</td></tr>
+  <tr><td>Cambio animado</td><td>El rectángulo de cada cámara se desliza hacia su nuevo lugar y hace un destello corto con <code>cam.flash()</code>.</td></tr>
+  <tr><td>Aspecto de transmisión</td><td><code>cam.postFX.addVignette()</code> y una matriz de color. Con <code>Q</code> se apagan para PCs modestas.</td></tr>
+</table>
+<figure>
+  <img src="captura-gol.png" alt="Celebración del gol con la cámara al hombro y el letrero del gol">
+  <figcaption>Después del gol, el director automático pasa a la cámara al hombro del goleador. Luego viene la repetición con el dron.</figcaption>
+</figure>
+<p><b>Ejercicio corto:</b> agrega una sexta cámara, «Banco de suplentes», fija en <code>(0, 41 × PX)</code> con zoom 2. Ponla en la lista <code>VISTAS</code> de <code>main.js</code> y dale la tecla 6.</p>
+
+<h2 class="salto"><span class="paso">4</span>Exporta tu videojuego</h2>
+<p>Exportar es dejar el juego listo para que otra persona lo juegue sin tu computadora. Tres caminos, del más simple al más público:</p>
+
+<h3>A. Un solo archivo HTML (WhatsApp, USB, correo)</h3>
+<pre>node exportar.mjs</pre>
+<p>El script mete Phaser y tu código dentro de un solo <code>dist/futbol-camaras.html</code> de 1,3 MB, que se abre con doble clic y funciona sin internet. También arma <code>dist/futbol-camaras-itch.zip</code> para el camino C. Necesita Node 18 o más nuevo y funciona igual en Windows, Mac y Linux.</p>
+<p>Para tu propio juego, copia <code>exportar.mjs</code> a tu carpeta y cambia los nombres de los archivos de salida. Si tu juego carga imágenes o audio, ese archivo único no alcanza: usa el camino B o C, que suben la carpeta completa.</p>
+
+<h3>B. GitHub Pages (un enlace para cualquiera)</h3>
+<ol>
+  <li>Sube tu juego a un repositorio público, con <code>index.html</code> en la raíz:
+<pre>git add .
+git commit -m "Mi juego listo"
+git push</pre></li>
+  <li>En GitHub: <b>Settings → Pages</b>. En <i>Build and deployment</i>, elige <b>Deploy from a branch</b>, la rama <b>main</b> y la carpeta <b>/ (root)</b>. Guarda.</li>
+  <li>En uno o dos minutos queda en <code>https://TU-USUARIO.github.io/TU-REPO/</code>. Cada <code>git push</code> lo actualiza.</li>
+</ol>
+
+<h3>C. itch.io (la vitrina de juegos independientes)</h3>
+<ol>
+  <li>Crea tu cuenta en itch.io y entra a <b>Upload new project</b>.</li>
+  <li>En <i>Kind of project</i>, elige <b>HTML</b>.</li>
+  <li>Sube el zip. Su <code>index.html</code> tiene que estar en la raíz del zip, no dentro de una carpeta. Marca <b>This file will be played in the browser</b>.</li>
+  <li>En <i>Embed options</i>: tamaño <b>1280 × 720</b>, activa <b>Fullscreen button</b> y, si se juega en celular, <b>Mobile friendly</b>.</li>
+  <li>Pon título, descripción y una captura. Guarda como borrador, pruébalo y, cuando esté bien, cámbialo a <b>Public</b>.</li>
+</ol>
+
+<h3>Extra: una versión descargable en GitHub</h3>
+<p>En el repositorio, <b>Releases → Draft a new release</b>, ponle una etiqueta (<code>v1.0</code>) y adjunta el HTML y el zip. Así lo hicimos en este ejemplo.</p>
+
+<h2>Antes de publicar, revisa</h2>
+<ul>
+  <li>Las rutas son relativas (<code>assets/gol.png</code>), no absolutas (<code>/assets/gol.png</code> ni <code>C:\Users\...</code>).</li>
+  <li>Las mayúsculas coinciden: GitHub Pages distingue <code>Jugador.png</code> de <code>jugador.png</code>; tu Windows no.</li>
+  <li>Ningún archivo pasa de 100 MB (GitHub no lo acepta). Comprime videos y audios.</li>
+  <li>Tienes permiso de usar cada imagen, sonido y modelo. Anota las licencias en el README.</li>
+  <li>Lo probaste en otra computadora y en un celular.</li>
+  <li>El README tiene una captura, cómo se juega y el enlace para jugar.</li>
+</ul>
+
+<h2>Errores comunes</h2>
+<table>
+  <tr><th style="width:36%">Lo que ves</th><th>Por qué pasa y cómo se arregla</th></tr>
+  <tr><td>Pantalla negra al abrir con doble clic</td><td>El navegador bloquea las imágenes en <code>file://</code>. Sirve la carpeta con <code>python -m http.server</code>.</td></tr>
+  <tr><td>GitHub Pages da 404</td><td>Falta <code>index.html</code> en la raíz, o Pages no está activado en <i>Settings → Pages</i>. Espera dos minutos después de activarlo.</td></tr>
+  <tr><td>Funciona en tu PC y en Pages faltan imágenes</td><td>Una ruta empieza con <code>/</code>, o no coinciden las mayúsculas.</td></tr>
+  <tr><td>itch.io muestra una lista de archivos</td><td><code>index.html</code> quedó dentro de una carpeta del zip. Comprime el contenido de la carpeta, no la carpeta.</td></tr>
+  <tr><td>Va lento en una PC modesta</td><td>Apaga los efectos (<code>Q</code> en este ejemplo) y baja la cantidad de cámaras visibles: cada una dibuja el mundo entero.</td></tr>
+</table>
+
+<h2>Reto de la clase</h2>
+<p>Exporta <b>tu</b> juego por el camino B o C y comparte el enlace en el grupo antes de que termine la clase. Si te sobra tiempo, agrega a tu juego una segunda cámara: un minimapa, una cámara que siga al enemigo o una repetición.</p>
+
+</body>
+</html>
